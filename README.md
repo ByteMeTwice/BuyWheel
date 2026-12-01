@@ -37,7 +37,7 @@ To **update**, run the same file again. Your saved data is not touched.
 
 ## Let's go
 
-1. Mark your commodities as **favorites** in the auction house.
+1. Mark your commodities as **favorites** in the auction house ([recommended list](docs/FAVORITES.md)).
 2. **BWM:** set *Max buy %* (e.g. 70), press **Start Learning Prices**, wait until it ends.
 3. Check the items to watch, set the *Shared budget*, press **Start watching**, **scroll**.
 4. **SW:** click an item in your bags, press **Sell** (once per stage).
