@@ -559,7 +559,7 @@ local function buildPanel(parent)
     local robText = robBox:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     robText:SetPoint("RIGHT", robBox, "RIGHT", 0, -1)
     robText:SetJustifyH("RIGHT")
-    -- Baits per minute under the ROB line: last 10 minutes, and the average since Reset.
+    -- Baits per minute under the ROB line: BPM 1 (last minute) and BPM 10 (last 10 minutes).
     local bpmText = robBox:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     bpmText:SetPoint("TOPRIGHT", robBox, "BOTTOMRIGHT", 0, 3)
     bpmText:SetJustifyH("RIGHT")
@@ -567,7 +567,7 @@ local function buildPanel(parent)
         local posted, hit, open, units, rate = Addon:RobSummary(BW)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
         GameTooltip:AddLine("Return on Bait (ROB)")
-        GameTooltip:AddLine("Market baits N · BPM = new baits per minute (last 10 min, Ø since Reset). ROB = items bought at bait price after your baits.", 0.4, 0.7, 1, true)
+        GameTooltip:AddLine("Market baits N · BPM 1 = new baits per minute, average of the last minute. BPM 10 = average per minute over the last 10 minutes. ROB = items bought at bait price after your baits.", 0.4, 0.7, 1, true)
         if posted > 0 then
             GameTooltip:AddLine(("%d items bought at the bait price or below after %d baits"):format(units, posted), 1, 1, 1)
             GameTooltip:AddLine(("%d baits led to purchases · %d still open"):format(hit, open), 1, 1, 1)
@@ -856,9 +856,9 @@ local function buildPanel(parent)
         do
             local posted, _, _, units = Addon:RobSummary(BW)
             robText:SetText(posted == 0 and "ROB –" or ("ROB %d items · %d bait%s"):format(units, posted, posted == 1 and "" or "s"))
-            local held, bpm, _, averageBpm = Addon:MarketBaitStats(BW)
-            bpmText:SetText(held and ("Market baits %d · BPM %.1f%s"):format(held, bpm,
-                averageBpm and (" (Ø %.1f)"):format(averageBpm) or "") or "Market baits –")
+            local held, bpm1, bpm10 = Addon:MarketBaitStats(BW)
+            bpmText:SetText(held and ("Market baits %d · BPM 1: %.1f · BPM 10: %.1f"):format(held, bpm1, bpm10)
+                or "Market baits –")
         end
         if not baitLasts:HasFocus() then baitLasts:SetText(tostring(BW:BaitLastsHours())) end
         if not baitPercent:HasFocus() then baitPercent:SetText(tostring(BW:AutoBaitPercent())) end

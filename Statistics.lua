@@ -158,19 +158,23 @@ function Addon:RobPurchase(mode, order)
     rob.units = rob.units + quantity
 end
 
--- Baits per minute: over the last 10 minutes (live) and since Reset (average over active
--- watching time). Both nil until a bait was posted.
+-- Baits per minute: BPM 1 = average over the last minute, BPM 10 = average per minute over
+-- the last 10 minutes. Returns held, bpm1, bpm10, total. Windows are shortened to the time
+-- since Reset, with a floor so the first seconds do not show wild values.
 function Addon:MarketBaitStats(mode)
     local mb = mode.marketBaits
     if not mb then return end
     local now = GetTime()
-    local recent = 0
+    local last1, last10 = 0, 0
     for _, at in ipairs(mb.times) do
-        if now - at <= 600 then recent = recent + 1 end
+        local age = now - at
+        if age <= 600 then last10 = last10 + 1 end
+        if age <= 60 then last1 = last1 + 1 end
     end
     local elapsed = now - mb.since
-    local window = math.min(600, math.max(60, elapsed))
-    return mb.count or 0, recent * 60 / window, mb.total, elapsed >= 60 and mb.total * 60 / elapsed or nil
+    local window1 = math.min(60, math.max(10, elapsed))
+    local window10 = math.min(600, math.max(60, elapsed))
+    return mb.count or 0, last1 * 60 / window1, last10 * 60 / window10, mb.total
 end
 
 -- posted, successful, still open (window running, no purchase yet), items bought, rate
