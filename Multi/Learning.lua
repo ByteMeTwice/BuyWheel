@@ -255,6 +255,7 @@ function BW:FinishLearning(cancelled)
             result.normalPrice = self:ApplyLongTermAnchor(learned, result.normalPrice, minNormal)
             local entry = self.db.watchItems[id] or { key = item.key, enabled = false }
             result.buyLimit = math.max(1, math.floor(result.normalPrice * (tonumber(entry.percent) or session.percent) / 100))
+            result.buyLimit = self:ApplyBuyStop(learned, result.buyLimit)
             result.previousLimit = entry.maxPrice
             entry.maxPrice = result.buyLimit
             self.db.watchItems[id] = entry

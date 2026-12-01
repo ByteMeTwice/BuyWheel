@@ -191,10 +191,27 @@ SlashCmdList["BWMAX"] = function(msg)
     local learned = BW.db.learnedPrices and BW.db.learnedPrices[id]
     if learned and learned.normalPrice then
         local percent = entry.percent or tonumber(BW.db.learnPercent) or 60
-        local limit = math.max(1, math.floor(learned.normalPrice * percent / 100))
+        local limit = BW:ApplyBuyStop(learned, math.max(1, math.floor(learned.normalPrice * percent / 100)))
         entry.maxPrice, learned.maxPrice, learned.percent = limit, limit, percent
     end
     if BW.panel then BW.panel.displayedTargetID = nil end
     maxSay(("%s: %s"):format(maxItemName(id, entry), wanted and (wanted .. "% of normal") or
         ("global " .. (tonumber(BW.db.learnPercent) or 60) .. "%")))
+end
+
+-- /bwstop: buy stop at the 7-day median plus a premium (see Multi/Depth.lua).
+--   /bwstop          show     /bwstop 25     premium in percent     /bwstop off     switch off     /bwstop on
+SLASH_BWSTOP1 = "/bwstop"
+SlashCmdList["BWSTOP"] = function(msg)
+    msg = (msg or ""):match("^%s*(.-)%s*$"):lower()
+    if msg == "off" then BW.db.stopOn = false
+    elseif msg == "on" then BW.db.stopOn = nil
+    elseif msg:match("^%d+%.?%d*$") then
+        local value = tonumber(msg)
+        if value > 500 then maxSay("premium 0-500 percent, or off") return end
+        BW.db.stopOn, BW.db.stopPercent = nil, value
+    elseif msg ~= "" then maxSay("use /bwstop 25, /bwstop off or /bwstop on") return end
+    local premium = BW:StopPremium()
+    maxSay(premium and ("buy stop on: no price above the 7-day median + " .. premium .. "%")
+        or "buy stop off")
 end

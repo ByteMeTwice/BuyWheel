@@ -209,4 +209,26 @@ test("The long-term median caps a spike at 25% above it", function()
     eq(plain.anchor, 100)
 end)
 
+test("The buy stop caps the buy limit at the 7-day median plus 25%", function()
+    local f = fixture()
+    local plain = {}
+    eq(f.mode:ApplyBuyStop(plain, 60), 60, "no anchor: nothing is capped")
+    for _ = 1, 8 do
+        f.server = f.server + 1800
+        f.mode:NormalFromMeasurements(plain, 100)
+    end
+    eq(plain.anchor, 100)
+    local limit, capped = f.mode:ApplyBuyStop(plain, 84)
+    eq(limit, 84, "inside the cap")
+    eq(capped, false)
+    limit, capped = f.mode:ApplyBuyStop(plain, 200)
+    eq(limit, 125, "a spike is capped at 125% of the median")
+    eq(capped, true)
+    eq(plain.stopCap, 125)
+    f.mode.db.stopPercent = 10
+    eq(f.mode:ApplyBuyStop(plain, 200), 110, "own premium")
+    f.mode.db.stopOn = false
+    eq(f.mode:ApplyBuyStop(plain, 200), 200, "switched off")
+end)
+
 print("PASS " .. count .. " Depth scenarios")

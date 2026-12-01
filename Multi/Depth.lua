@@ -119,6 +119,7 @@ function BW:ApplyLiveLimit(id, learned, normal)
         and current and current > 0 and limit > current then
         limit = current
     end
+    limit = self:ApplyBuyStop(learned, limit)
     watched.maxPrice, learned.maxPrice, learned.percent = limit, limit, percent
 end
 
@@ -204,6 +205,35 @@ function BW:ApplyLongTermAnchor(learned, normal, noted)
         return anchor * anchorCap
     end
     return normal
+end
+
+-- Buy stop: never pay more than the 7-day median of the lowest prices plus a premium
+-- (db.stopPercent, default 25). A price that is cheap against a spiked normal price but
+-- expensive against the week is hard to resell. Independent of the Night anchor: it does not
+-- touch the normal price and does not lock the limit, it only caps the buy limit.
+-- Switched off with db.stopOn = false (/bwstop off). Without an anchor (new item) nothing is capped.
+local stopDefault = 25
+
+function BW:StopPremium()
+    if not self.db or self.db.stopOn == false then return end
+    local percent = tonumber(self.db.stopPercent)
+    if not percent or percent < 0 then percent = stopDefault end
+    return percent
+end
+
+-- Buy limit capped at the median + premium; returns the limit and whether the cap applied.
+function BW:ApplyBuyStop(learned, limit)
+    local premium = self:StopPremium()
+    local anchor = learned and learned.anchor
+    if premium and anchor and anchor > 0 and limit then
+        local ceiling = math.max(1, math.floor(anchor * (1 + premium / 100)))
+        if limit > ceiling then
+            learned.stopCap = ceiling
+            return ceiling, true
+        end
+    end
+    if learned then learned.stopCap = nil end
+    return limit, false
 end
 
 -- A depth sample for a watched item: from a listing, SellWheel or a probe.
