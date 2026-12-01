@@ -177,6 +177,32 @@ function Addon:MarketBaitStats(mode)
     return mb.count or 0, last1 * 60 / window1, last10 * 60 / window10, mb.total
 end
 
+-- Bait history for later analysis: one sample per minute while watching, kept in
+-- BuyWheelDB.baitHistory (saved variables, survives reloads, logouts and Reset) for 7 days.
+-- Each sample is { serverTime, AB, BPM1, BPM10 }. Gaps mean BuyWheel was not watching.
+local BAIT_SAMPLE_EVERY, BAIT_KEEP_SECONDS = 60, 7 * 24 * 3600
+local lastBaitSample
+
+function Addon:RecordBaitSample(mode)
+    local now = GetTime()
+    if lastBaitSample and now - lastBaitSample < BAIT_SAMPLE_EVERY then return end
+    local held, bpm1, bpm10 = self:MarketBaitStats(mode)
+    if not held then return end
+    lastBaitSample = now
+    self:GetModeDB("multi") -- makes sure BuyWheelDB exists in its current layout
+    local list = BuyWheelDB.baitHistory
+    if type(list) ~= "table" then list = {}; BuyWheelDB.baitHistory = list end
+    local stamp = GetServerTime and GetServerTime() or time()
+    list[#list + 1] = { stamp, held, math.floor(bpm1 * 10 + 0.5) / 10, math.floor(bpm10 * 10 + 0.5) / 10 }
+    local drop = 0
+    while list[drop + 1] and stamp - (list[drop + 1][1] or 0) > BAIT_KEEP_SECONDS do drop = drop + 1 end
+    if drop > 0 then
+        local n = #list
+        for i = 1, n - drop do list[i] = list[i + drop] end
+        for i = n - drop + 1, n do list[i] = nil end
+    end
+end
+
 -- posted, successful, still open (window running, no purchase yet), items bought, rate
 function Addon:RobSummary(mode)
     local rob = mode.rob

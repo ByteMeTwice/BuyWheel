@@ -2,6 +2,11 @@
 
 Newest first. Every update is pushed to GitHub with an entry here.
 
+## 0.9.25 · 2026-12-01
+
+- **Bait history:** while watching, BWM saves one sample per minute (`BuyWheelDB.baitHistory`, per character): `{ server time, AB, BPM1, BPM10 }`. It survives reloads, logouts and Reset, keeps 7 days (about 10,000 samples at most) and is meant for later analysis (time of day, weekday, profit). Gaps mean BuyWheel was not watching.
+- **Bait line shortened:** `AB N · BPM1: x · BPM10: y.y` (AB = active baits; BPM1 without decimals).
+
 ## 0.9.24 · 2026-11-26
 
 - **Faster learning run:** every commodity now needs 4 depth probes instead of 6 (about a third shorter). The normal price is still the lower quartile of the probes (at least 3 needed), and live watching keeps refining it.
@@ -17,7 +22,7 @@ Newest first. Every update is pushed to GitHub with an entry here.
 - **BWM favorites list:** sorted by profit (revalued with the current normal price, so it follows the normal price as it moves), the learned normal price is rounded to whole copper, and the average price paid shows as a percentage of the normal price in brackets before it (green at or below normal, red above).
 - **BWM statistics:** the rates line shows "Paid x% of normal" across all items, the profit line shows the running time since Reset (minutes and seconds, paced like the rates).
 - **Chat report (BWM checkbox, off by default):** replaces the game's "You won an auction" line with one short line per purchase: green `20× Item · 88% · +16s` (quantity, share of the normal price, profit of the trade), red when missed. Own baits get a blue line `Bait Item · 85%` when posted and `Bait sold Item · 4:32` when sold, with how long they stood; the game's own lines for them are hidden. Purchases made by hand keep the game's message. Off: everything stays as before.
-- **Market baits counter** under ROB: `Market baits N · BPM 1: x · BPM 10: y`: watched items whose lowest price is held by a bait right now (own bait at bait level, or a foreign lowest price at or below the item's max buy price), and how many new ones appeared per minute (BPM 1 = average of the last minute, BPM 10 = average of the last 10 minutes).
+- **Market baits counter** under ROB: `AB N · BPM1: x · BPM10: y` (AB = active baits): watched items whose lowest price is held by a bait right now (own bait at bait level, or a foreign lowest price at or below the item's max buy price), and how many new ones appeared per minute (BPM1 = average of the last minute, BPM10 = average of the last 10 minutes).
 - **Night anchor off:** the live buy limit follows the normal price in both directions (only with the anchor on it may only go down in a moving market).
 - **SellWheel:** under 5 items nothing is split (one auction): everything goes to the price with the larger share (cheapest on a tie).
 

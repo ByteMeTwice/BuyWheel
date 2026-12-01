@@ -567,7 +567,7 @@ local function buildPanel(parent)
         local posted, hit, open, units, rate = Addon:RobSummary(BW)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
         GameTooltip:AddLine("Return on Bait (ROB)")
-        GameTooltip:AddLine("Market baits N · BPM 1 = new baits per minute, average of the last minute. BPM 10 = average per minute over the last 10 minutes. ROB = items bought at bait price after your baits.", 0.4, 0.7, 1, true)
+        GameTooltip:AddLine("AB = active baits (Market baits N). BPM1 = new baits per minute, average of the last minute. BPM10 =average per minute over the last 10 minutes. ROB = items bought at bait price after your baits.", 0.4, 0.7, 1, true)
         if posted > 0 then
             GameTooltip:AddLine(("%d items bought at the bait price or below after %d baits"):format(units, posted), 1, 1, 1)
             GameTooltip:AddLine(("%d baits led to purchases · %d still open"):format(hit, open), 1, 1, 1)
@@ -857,8 +857,8 @@ local function buildPanel(parent)
             local posted, _, _, units = Addon:RobSummary(BW)
             robText:SetText(posted == 0 and "ROB –" or ("ROB %d items · %d bait%s"):format(units, posted, posted == 1 and "" or "s"))
             local held, bpm1, bpm10 = Addon:MarketBaitStats(BW)
-            bpmText:SetText(held and ("Market baits %d · BPM 1: %.1f · BPM 10: %.1f"):format(held, bpm1, bpm10)
-                or "Market baits –")
+            bpmText:SetText(held and ("AB %d · BPM1: %.0f · BPM10: %.1f"):format(held, bpm1, bpm10)
+                or "AB –")
         end
         if not baitLasts:HasFocus() then baitLasts:SetText(tostring(BW:BaitLastsHours())) end
         if not baitPercent:HasFocus() then baitPercent:SetText(tostring(BW:AutoBaitPercent())) end

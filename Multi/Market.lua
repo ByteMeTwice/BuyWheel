@@ -1783,6 +1783,7 @@ function BW:ObserveMarketBaits(rows)
     mb.count = 0
     for _ in pairs(current) do mb.count = mb.count + 1 end
     while mb.times[1] and now - mb.times[1] > 600 do table.remove(mb.times, 1) end
+    Addon:RecordBaitSample(self)
 end
 
 -- Called with every complete batch reply while watching.
