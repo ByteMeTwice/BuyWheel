@@ -41,11 +41,13 @@ local function Step()
     if not name or name ~= job.name then return Stop("vendor list changed") end
     bundle = (bundle and bundle > 0) and bundle or 1
 
-    local chunk = math.min(job.remaining, MaxStack(index) or 20)
+    -- the server only sells whole bundles (e.g. 20 at a time): chunk is a multiple of the bundle size
+    local chunk = math.min(job.remaining, MaxStack(index) or bundle)
     if avail and avail >= 0 then chunk = math.min(chunk, avail) end
     if not extended and price and price > 0 then
         chunk = math.min(chunk, math.floor(GetMoney() / price) * bundle)
     end
+    chunk = math.floor(chunk / bundle) * bundle
     if chunk <= 0 then return Stop("no money / out of stock") end
 
     job.pending = chunk
@@ -58,7 +60,7 @@ end
 -- "3*123", "(2+3)x40", "1000/4" ... -> number (only digits and + - * / x ( ) . allowed)
 local function Eval(text)
     if type(text) == "number" then return text end
-    text = tostring(text or ""):gsub("[xX95i]", "*"):gsub(",", "."):gsub("%s", "")
+    text = tostring(text or ""):gsub("\195\151", "*"):gsub("[xX]", "*"):gsub(",", "."):gsub("%s", "")
     if text == "" or text:find("[^%d%+%-%*/%(%)%.]") then return nil end
     local f = loadstring("return " .. text)
     if not f then return nil end
@@ -72,6 +74,13 @@ local function Start(index, amount)
     if job then return Print("Already buying, /bulk stop to cancel.") end
     local name = ItemInfo(index)
     if not name then return end
+    local _, _, bundle = ItemInfo(index)
+    bundle = (bundle and bundle > 1) and bundle or 1
+    if amount % bundle ~= 0 then
+        local rounded = math.ceil(amount / bundle) * bundle
+        Print(string.format("%s is sold in bundles of %d: rounding %d up to %d.", name, bundle, amount, rounded))
+        amount = rounded
+    end
     job = { index = index, remaining = amount, bought = 0, name = name }
     Print(string.format("Buying %d x %s ...", amount, name))
     Step()

@@ -2,6 +2,10 @@
 
 Newest first. Every update is pushed to GitHub with an entry here.
 
+## 0.9.27 · 2026-12-04
+
+- **Vendor bulk buy fix:** items sold in bundles (e.g. 20 per purchase) are now bought in whole bundles; an amount that is not a multiple is rounded up to the next bundle (with a chat note) instead of buying nothing.
+
 ## 0.9.26 · 2026-12-04
 
 - **Vendor bulk buy (VendorBulk.lua, built in):** buy large quantities from a vendor with one input. **Alt + left-click** a vendor item and type an amount in the box, or a simple sum such as `3*123`, `3x123`, `(2+3)*40` or `1000/4` (digits and `+ - * / x ( )` only). Or use `/bulk 369 Item` (name or shift-clicked link); `/bulk stop` cancels. It buys in max-stack chunks every 0.12 s, caps the amount by your gold and the vendor's stock, and stops on full bags, missing gold, sold out or when the vendor window closes. The chat shows how many were bought.
