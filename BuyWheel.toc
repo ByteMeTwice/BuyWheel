@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: BuyWheel
 ## Notes: Auction watching, price learning with market depth and SellWheel selling with a price list.
-## Version: 0.9.25
+## Version: 0.9.26
 ## SavedVariablesPerCharacter: BuyWheelDB
 
 Core.lua
@@ -11,6 +11,7 @@ Feedback.lua
 Statistics.lua
 PostGold.lua
 Help.lua
+VendorBulk.lua
 Single/Market.lua
 Single/Panel.lua
 Multi/Market.lua

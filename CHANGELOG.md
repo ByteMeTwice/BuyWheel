@@ -2,6 +2,10 @@
 
 Newest first. Every update is pushed to GitHub with an entry here.
 
+## 0.9.26 · 2026-12-04
+
+- **Vendor bulk buy (VendorBulk.lua, built in):** buy large quantities from a vendor with one input. **Alt + left-click** a vendor item and type an amount in the box, or a simple sum such as `3*123`, `3x123`, `(2+3)*40` or `1000/4` (digits and `+ - * / x ( )` only). Or use `/bulk 369 Item` (name or shift-clicked link); `/bulk stop` cancels. It buys in max-stack chunks every 0.12 s, caps the amount by your gold and the vendor's stock, and stops on full bags, missing gold, sold out or when the vendor window closes. The chat shows how many were bought.
+
 ## 0.9.25 · 2026-12-01
 
 - **Bait history:** while watching, BWM saves one sample per minute (`BuyWheelDB.baitHistory`, per character): `{ server time, AB, BPM1, BPM10 }`. It survives reloads, logouts and Reset, keeps 7 days (about 10,000 samples at most) and is meant for later analysis (time of day, weekday, profit). Gaps mean BuyWheel was not watching.
